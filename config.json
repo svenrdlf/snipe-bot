@@ -1,0 +1,85 @@
+{
+  "check_every_seconds": 180,
+  "platforms": ["tutti", "anibis", "ricardo"],
+  "include_ricardo_auctions": false,
+
+  "min_profit_chf": 40,
+  "min_margin_pct": 60,
+  "require_known_item_type": true,
+  "resale_fee_pct": 8,
+  "suspicious_below_pct_of_resale": 25,
+  "ignore_below_pct_of_resale": 12,
+  "max_buy_price_chf": 400,
+
+  "wanted_sizes": ["S", "M", "L", "XL"],
+  "allow_unknown_size": true,
+  "require_min_photos": 2,
+
+  "block_words": [
+    "defekt", "kaputt", "loch", "löcher", "fleck", "flecken", "riss", "risse",
+    "beschädigt", "mangel", "bastler", "reparatur", "zerrissen", "verfärbt",
+    "fake", "replica", "replika", "kopie", "nachbau", "inspired", "imitat",
+    "ähnlich wie", "stark getragen", "starke gebrauchsspuren", "geruch", "muffig",
+    "kinder", "kids", "baby", "junior", "mädchen", "knaben", "buben", "jungen", "enfant",
+    "puppe", "spielzeug", "hülle", "cover", "sticker", "aufkleber", "poster", "tasse",
+    "kette", "parfum", "mütze", "beanie", "bonnet", "gürtel", "handschuh", "schal",
+    "socken", "cap", "kappe", "hut", "rucksack", "tasche", "portemonnaie", "brille"
+  ],
+  "kids_size_regex": "\\b\\d{1,2}\\s?(jahre|jahren|j\\.?|a|ans|years|yrs)\\b|\\bgr(?:ö|oe|o)?(?:ss|ß)?e?\\.?\\s?(?:5\\d|6\\d|7\\d|8\\d|9\\d|1[0-6]\\d)\\b",
+
+  "item_types": {
+    "jacke": ["jacke", "jacket", "daunen", "windjacke", "parka", "anorak", "shell", "softshell", "bomber", "overshirt"],
+    "fleece": ["fleece"],
+    "mantel": ["mantel", "coat", "trench"],
+    "hoodie": ["hoodie", "kapuzenpullover", "kapuzen"],
+    "pullover": ["pullover", "strick", "sweater", "knit", "cardigan", "rollkragen"],
+    "sweatshirt": ["sweatshirt", "crewneck", "sweat"],
+    "polo": ["polo"],
+    "t-shirt": ["t-shirt", "tshirt", "t shirt", "shirt", "tee", "longsleeve"],
+    "hose": ["hose", "pants", "cargo", "jeans", "chino", "jogger"],
+    "schuhe": ["schuhe", "sneaker", "boots", "stiefel"]
+  },
+
+  "brands": [
+    {
+      "name": "Stone Island", "queries": ["stone island"], "match": ["stone island"],
+      "resale": {"jacke": 280, "mantel": 320, "pullover": 150, "hoodie": 150, "sweatshirt": 130, "polo": 80, "t-shirt": 65, "hose": 140, "default": 110}
+    },
+    {
+      "name": "Arc'teryx", "queries": ["arcteryx", "arc'teryx"], "match": ["arcteryx", "arc'teryx", "arc teryx"],
+      "resale": {"jacke": 300, "mantel": 350, "pullover": 110, "hoodie": 110, "hose": 160, "t-shirt": 50, "default": 120}
+    },
+    {
+      "name": "Moncler", "queries": ["moncler"], "match": ["moncler"],
+      "resale": {"jacke": 450, "mantel": 500, "pullover": 200, "hoodie": 180, "polo": 100, "t-shirt": 90, "default": 180}
+    },
+    {
+      "name": "Patagonia", "queries": ["patagonia"], "match": ["patagonia"],
+      "resale": {"jacke": 130, "pullover": 80, "hoodie": 80, "fleece": 90, "t-shirt": 35, "default": 70}
+    },
+    {
+      "name": "C.P. Company", "queries": ["cp company", "c.p. company"], "match": ["cp company", "c.p. company", "c.p company"],
+      "resale": {"jacke": 220, "pullover": 100, "hoodie": 100, "sweatshirt": 90, "polo": 60, "t-shirt": 50, "default": 80}
+    },
+    {
+      "name": "Carhartt WIP", "queries": ["carhartt"], "match": ["carhartt"],
+      "resale": {"jacke": 110, "hoodie": 60, "sweatshirt": 55, "hose": 60, "t-shirt": 30, "default": 50}
+    },
+    {
+      "name": "Ralph Lauren", "queries": ["ralph lauren"], "match": ["ralph lauren"],
+      "resale": {"jacke": 110, "pullover": 70, "polo": 45, "hoodie": 60, "t-shirt": 30, "default": 50}
+    },
+    {
+      "name": "Barbour", "queries": ["barbour"], "match": ["barbour"],
+      "resale": {"jacke": 160, "mantel": 180, "default": 90}
+    },
+    {
+      "name": "Burberry", "queries": ["burberry"], "match": ["burberry"],
+      "resale": {"jacke": 300, "mantel": 400, "pullover": 150, "polo": 80, "t-shirt": 70, "default": 120}
+    },
+    {
+      "name": "The North Face", "queries": ["north face"], "match": ["north face"],
+      "resale": {"jacke": 140, "fleece": 70, "hoodie": 60, "default": 60}
+    }
+  ]
+}
