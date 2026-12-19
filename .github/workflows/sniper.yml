@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Pillow installieren (fuer die Foto-Funktion)
+        run: pip install pillow
+
       - name: Gedaechtnis laden
         uses: actions/cache@v4
         with:
