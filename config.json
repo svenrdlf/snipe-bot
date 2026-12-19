@@ -3,6 +3,9 @@
   "platforms": ["tutti", "anibis", "ricardo"],
   "include_ricardo_auctions": false,
 
+  "trend_min_days": 3,
+  "falling_market_pct": -15,
+  "digest_every_days": 7,
   "require_market_data": true,
   "min_market_samples": 5,
   "market_discount_pct": 20,
@@ -83,6 +86,56 @@
     {
       "name": "The North Face", "queries": ["north face"], "match": ["north face"],
       "resale": {"jacke": 90, "fleece": 50, "hoodie": 45, "default": 45}
+    },
+
+    {
+      "name": "Grafikkarte", "kind": "product",
+      "queries": ["rtx 3070", "rtx 3080", "rtx 3090", "rtx 4070", "rtx 4080", "rtx 4090"],
+      "match": ["rtx"],
+      "item_types": {
+        "rtx 3070 ti": ["3070 ti", "3070ti"], "rtx 3070": ["3070"],
+        "rtx 3080 ti": ["3080 ti", "3080ti"], "rtx 3080": ["3080"],
+        "rtx 3090": ["3090"],
+        "rtx 4070 ti": ["4070 ti", "4070ti"], "rtx 4070 super": ["4070 super"], "rtx 4070": ["4070"],
+        "rtx 4080 super": ["4080 super"], "rtx 4080": ["4080"],
+        "rtx 4090": ["4090"]
+      },
+      "block_words": ["defekt", "kaputt", "bastler", "ersatzteile", "für teile", "fake", "ohne funktion",
+        "artefakte", "bildfehler", "wasserschaden", "lüfter defekt", "mining", "laptop", "notebook",
+        "gaming pc", "komplett-pc", "komplettsystem", "pc mit", "wasserkühler", "kühlkörper", "backplate",
+        "halterung", "attrappe", "dummy", "verpackung", "nur karton", "gesucht",
+        "pc ", "gaming-pc", "pc-", "rechner", "tower", "ryzen", "intel", "core i", "ssd", "ram ", "gehäuse", "monitor",
+        "waterblock", "wasserblock", "kühler", "mainboard", "motherboard", "server", "workstation pc", "tausche"],
+      "min_price_chf": 120,
+      "min_profit_chf": 50, "min_margin_pct": 20, "min_market_samples": 4, "max_buy_price_chf": 1800
+    },
+    {
+      "name": "Konsole", "kind": "product", "enabled": false,
+      "queries": ["ps5", "nintendo switch", "xbox series x"],
+      "match": ["ps5", "playstation 5", "switch", "xbox series"],
+      "item_types": {
+        "switch oled": ["oled"], "switch lite": ["lite"], "switch": ["switch"],
+        "ps5 pro": ["ps5 pro", "playstation 5 pro"], "ps5": ["ps5", "playstation 5"],
+        "xbox series x": ["series x"], "xbox series s": ["series s"]
+      },
+      "block_words": ["defekt", "kaputt", "bastler", "ersatzteile", "für teile", "fake", "ohne funktion",
+        "nur controller", "controller", "dualsense", "gamepad", "nur spiel", "spiele", "spiel ", "game",
+        "ps4", "ps3", "psvr", "vr ", "abo", "guthaben", "gutschein", "gift card", "joy-con", "joycon", "hülle", "case", "tasche", "dock",
+        "ladestation", "halterung", "ständer", "headset", "kopfhörer", "gesperrt", "banned", "gebannt",
+        "laufwerk defekt", "hdmi defekt", "überhitzt", "gesucht", "tausche"],
+      "min_price_chf": 120,
+      "min_profit_chf": 40, "min_margin_pct": 20, "min_market_samples": 5, "max_buy_price_chf": 700
+    },
+    {
+      "name": "LEGO", "kind": "product",
+      "queries": ["lego star wars", "lego technic", "lego icons", "lego harry potter", "lego ideas", "lego creator expert"],
+      "match": ["lego"],
+      "type_regex": "\\b([1-9]\\d{4})\\b",
+      "block_words": ["unvollständig", "unvollstaendig", "teile fehlen", "fehlen", "fehlt", "konvolut",
+        "kiloware", "kilo", "lose", "nur minifiguren", "nur figur", "moc", "kompatibel", "nachbau",
+        "cobi", "mould king", "lepin", "bluebrixx", "ohne anleitung", "ohne bauanleitung", "nur anleitung",
+        "nur karton", "leerkarton", "defekt", "gesucht", "tausche", "bausatz ohne"],
+      "min_profit_chf": 30, "min_margin_pct": 25, "min_market_samples": 3, "max_buy_price_chf": 600
     }
   ]
 }
