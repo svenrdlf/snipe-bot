@@ -78,11 +78,12 @@ class Telegram:
             f" · Gr. {html.escape(listing['size'] or '?')}\n"
             f"📍 {PLATFORM_NAMES[listing['platform']]} {html.escape(listing['location'])}\n\n"
             f"💰 Kaufpreis: <b>CHF {listing['price']:.0f}</b>\n"
-            f"📈 Marktwert ca. CHF {deal['resale']} → Gewinn ca. <b>CHF {deal['profit']}</b> ({deal['margin']} %)\n"
+            f"📈 Realistischer Verkauf ca. CHF {deal['resale']} → Gewinn ca. <b>CHF {deal['profit']}</b> ({deal['margin']} %)\n"
+            f"🔎 Vergleich: {deal['market_n']} aktuelle Angebote, Median CHF {deal['market_median']}\n"
             f"🛒 Empfohlener Verkaufspreis: <b>CHF {deal['list_price']}</b> "
             f"(Schnellverkauf CHF {deal['quick_price']})\n"
             + (f"\n{w}\n" if w else "")
-            + "\n<i>Marktwert = Schätzung. Echtheit &amp; Zustand vor dem Kauf selbst prüfen.</i>"
+            + "\n<i>Vergleichswerte sind Angebotspreise, keine bestätigten Verkäufe. Echtheit &amp; Zustand vor dem Kauf selbst prüfen.</i>"
         )
         kb = {"inline_keyboard": [
             [{"text": "🔗 Inserat öffnen", "url": listing["url"]}],
@@ -157,46 +158,50 @@ def run_pass(cfg, st, tg, dry, backfill=0):
     found, stats = 0, {"geprueft": 0, "neu": 0, "skip": 0}
     skips = {}
     for brand in cfg["brands"]:
+        # Phase 1: alle Inserate dieser Marke von allen Plattformen holen
+        items = []
         for query in brand["queries"]:
             for plat in cfg["platforms"]:
                 try:
                     if plat == "ricardo":
-                        items = sources.ricardo(query, cfg["include_ricardo_auctions"])
+                        items += sources.ricardo(query, cfg["include_ricardo_auctions"])
                     else:
-                        items = sources.SEARCHERS[plat](query)
+                        items += sources.SEARCHERS[plat](query)
                 except Exception as e:
                     log(f"❌ {plat} '{query}': {e}")
-                    continue
-                for it in items:
-                    stats["geprueft"] += 1
-                    uid = f"{it['platform']}:{it['id']}"
-                    if uid in seen:
-                        continue
-                    seen.add(uid)
-                    stats["neu"] += 1
-                    if first_run:
-                        continue  # beim allerersten Lauf nur merken, nicht 100 alte Inserate senden
-                    deal, why = scoring.evaluate(cfg, it)
-                    if deal:  # voller Text nur fuer Kandidaten laden, dann nochmal pruefen
-                        detail = sources.detail_text(it)
-                        deal, why = scoring.evaluate(cfg, it, detail)
-                    if not deal:
-                        stats["skip"] += 1
-                        grp = why.split(":")[0].split(" (")[0]
-                        grp = "Groesse nicht gewuenscht" if grp.startswith("Groesse ") else grp
-                        skips[grp] = skips.get(grp, 0) + 1
-                        continue
-                    if backfill and found >= backfill:
-                        continue  # genug alte Deals gesendet
-                    found += 1
-                    key = hashlib.sha1(uid.encode()).hexdigest()[:12]
-                    log(f"🔥 {it['platform']} CHF {it['price']:.0f} → +{deal['profit']} | {it['title']} | {it['url']}")
-                    if not dry:
-                        st["deals"][key] = {"listing": it, "deal": deal}
-                        r = tg.send_deal(it, deal, key)
-                        if not r.get("ok"):
-                            log("Telegram-Fehler:", r)
                 time.sleep(1.5)  # hoeflich bleiben
+        # Phase 2: echte Marktpreise (Median der aktuellen Angebote) berechnen
+        market = scoring.build_market(cfg, brand, items)
+        # Phase 3: neue Inserate bewerten
+        for it in items:
+            stats["geprueft"] += 1
+            uid = f"{it['platform']}:{it['id']}"
+            if uid in seen:
+                continue
+            seen.add(uid)
+            stats["neu"] += 1
+            if first_run:
+                continue  # beim allerersten Lauf nur merken
+            deal, why = scoring.evaluate(cfg, it, "", market)
+            if deal:  # voller Text nur fuer Kandidaten laden, dann nochmal pruefen
+                detail = sources.detail_text(it)
+                deal, why = scoring.evaluate(cfg, it, detail, market)
+            if not deal:
+                stats["skip"] += 1
+                grp = why.split(":")[0].split(" (")[0]
+                grp = "Groesse nicht gewuenscht" if grp.startswith("Groesse ") else grp
+                skips[grp] = skips.get(grp, 0) + 1
+                continue
+            if backfill and found >= backfill:
+                continue  # genug alte Deals gesendet
+            found += 1
+            key = hashlib.sha1(uid.encode()).hexdigest()[:12]
+            log(f"🔥 {it['platform']} CHF {it['price']:.0f} → +{deal['profit']} (Markt {deal['market_median']}, n={deal['market_n']}) | {it['title']} | {it['url']}")
+            if not dry:
+                st["deals"][key] = {"listing": it, "deal": deal}
+                r = tg.send_deal(it, deal, key)
+                if not r.get("ok"):
+                    log("Telegram-Fehler:", r)
     if not dry:
         st["seen"] = list(seen)
         st["bootstrapped"] = True

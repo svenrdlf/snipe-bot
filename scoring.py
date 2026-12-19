@@ -31,7 +31,7 @@ def round5(x):
     return int(round(x / 5.0) * 5)
 
 
-def evaluate(cfg, listing, detail=""):
+def evaluate(cfg, listing, detail="", market=None):
     """Gibt (deal_dict | None, grund_fuer_skip) zurueck."""
     price = listing["price"]
     if price is None or price <= 0:
@@ -69,6 +69,13 @@ def evaluate(cfg, listing, detail=""):
     if item == "default" and cfg.get("require_known_item_type"):
         return None, "Kleidungstyp unklar"
     resale = brand["resale"].get(item, brand["resale"]["default"])
+    m = (market or {}).get(item)
+    m_n, m_med = (m["n"], m["median"]) if m else (0, 0)
+    if cfg.get("require_market_data", True):
+        if not m or m_n < cfg["min_market_samples"]:
+            return None, "zu wenig Vergleichsdaten"
+        # konservativ: der kleinere Wert aus Schaetzung und (Median minus Abschlag)
+        resale = min(resale, m_med * (1 - cfg["market_discount_pct"] / 100.0))
     net = resale * (1 - cfg["resale_fee_pct"] / 100.0)
     profit = net - price
     margin = profit / price * 100.0
@@ -91,9 +98,10 @@ def evaluate(cfg, listing, detail=""):
 
     return {
         "brand": brand["name"], "item": item if item != "default" else "Kleidungsstück",
-        "resale": resale, "list_price": round5(resale),
+        "resale": round(resale), "list_price": round5(resale),
         "quick_price": round5(resale * 0.88),
         "profit": round(profit), "margin": round(margin), "warnings": warns,
+        "market_n": m_n, "market_median": round(m_med),
     }, ""
 
 
@@ -112,3 +120,32 @@ def sale_text(listing, deal):
         "Keine Rücknahme, da Privatverkauf."
     )
     return title, desc
+
+
+def build_market(cfg, brand, items):
+    """Median der aktuellen Angebotspreise pro Kleidungsart dieser Marke.
+    Nur normale Kleidungs-Inserate (ohne Block-Woerter/Kindergroessen), damit Ausreisser nicht zaehlen."""
+    by_type = {}
+    for it in items:
+        p = it["price"]
+        if not p or p < 10:
+            continue
+        cat = it["category"]
+        if cat and not re.search(r"clothes|shoes|fashion|accessor", cat, re.I):
+            continue
+        text = f"{it['title']} {it['body']}"
+        if not _has(text, brand["match"]) or _has(text, cfg["block_words"]):
+            continue
+        if cfg.get("kids_size_regex") and re.search(cfg["kids_size_regex"], text, re.I):
+            continue
+        t = detect_type(cfg, text)
+        if t == "default":
+            continue
+        by_type.setdefault(t, []).append(p)
+    out = {}
+    for t, ps in by_type.items():
+        ps.sort()
+        n = len(ps)
+        med = ps[n // 2] if n % 2 else (ps[n // 2 - 1] + ps[n // 2]) / 2
+        out[t] = {"n": n, "median": med}
+    return out

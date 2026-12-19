@@ -3,6 +3,9 @@
   "platforms": ["tutti", "anibis", "ricardo"],
   "include_ricardo_auctions": false,
 
+  "require_market_data": true,
+  "min_market_samples": 5,
+  "market_discount_pct": 20,
   "min_profit_chf": 40,
   "min_margin_pct": 60,
   "require_known_item_type": true,
@@ -71,7 +74,7 @@
     },
     {
       "name": "Barbour", "queries": ["barbour"], "match": ["barbour"],
-      "resale": {"jacke": 160, "mantel": 180, "default": 90}
+      "resale": {"jacke": 130, "mantel": 150, "default": 70}
     },
     {
       "name": "Burberry", "queries": ["burberry"], "match": ["burberry"],
@@ -79,7 +82,7 @@
     },
     {
       "name": "The North Face", "queries": ["north face"], "match": ["north face"],
-      "resale": {"jacke": 140, "fleece": 70, "hoodie": 60, "default": 60}
+      "resale": {"jacke": 90, "fleece": 50, "hoodie": 45, "default": 45}
     }
   ]
 }
